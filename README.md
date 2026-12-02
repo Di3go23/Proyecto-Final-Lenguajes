@@ -173,31 +173,93 @@ python3 main.py ../pruebas/validos/01_basico.dsl --debug   # tokens, AST y mensa
 
 ---
 
-## 6. Cómo contribuir al repo
+## 6. Cómo contribuir al repo (fork + pull request)
 
-**Ramas.** Cada persona trabaja en su propia rama y nunca directo en `main`:
+El repositorio original es de **Samuel Díaz (P2)** y es público, así que nadie necesita invitación ni permisos. Cada integrante trabaja en una copia propia (un *fork*) y envía sus cambios con un *pull request* (PR). Solo el dueño une los PR a `main`, después de que otra persona los revise.
 
-| Rama | Dueño |
-| --- | --- |
-| `p1-lexer` | P1 |
-| `p2-parser` | P2 |
-| `p3-ast` | P3 |
-| `p4-semantica` | P4 |
-| `p5-simulacion` | P5 |
+- **Repo original:** `https://github.com/Shazam15/Proyecto-Final-Lenguajes`
+- **Tu fork:** `https://github.com/<tu-usuario>/Proyecto-Final-Lenguajes`
 
-**Flujo de trabajo:**
+### 6.1 Configuración inicial (una sola vez, hoy miércoles 2)
 
-1. Antes de empezar, actualiza tu rama con lo último de `main` (`git pull origin main`).
-2. Haz commits pequeños y frecuentes, con mensajes en español que digan qué cambió. Ejemplo: `lexer: agrega tokens de comparación`.
-3. Cuando una parte funcione, sube tu rama y abre un pull request hacia `main`.
-4. **Otra persona revisa el pull request antes de unirlo.** Esta revisión cruzada sirve para preparar la defensa. Orden sugerido: P1 revisa a P2, P2 a P3, P3 a P4, P4 a P5 y P5 a P1.
-5. Después del viernes a las 10 pm solo se unen correcciones de errores.
+1. **Ten listo Git y GitHub.** Crea una cuenta en GitHub si no tienes e instala Git. Después configura tu nombre y correo (son los que aparecen en tus commits):
+   ```
+   git config --global user.name "Tu Nombre"
+   git config --global user.email "tu-correo@ejemplo.com"
+   ```
+2. **Haz el fork.** Abre el repo original en GitHub, pulsa **Fork** (arriba a la derecha) y luego **Create fork**. Ahora tienes tu propia copia en `github.com/<tu-usuario>/Proyecto-Final-Lenguajes`.
+3. **Clona tu fork** en tu computadora:
+   ```
+   git clone https://github.com/<tu-usuario>/Proyecto-Final-Lenguajes.git
+   cd Proyecto-Final-Lenguajes
+   ```
+4. **Conecta tu copia con el original.** Así puedes traer los cambios de los demás. `origin` es tu fork y `upstream` es el repo de Samuel:
+   ```
+   git remote add upstream https://github.com/Shazam15/Proyecto-Final-Lenguajes.git
+   git remote -v
+   ```
+   Deben aparecer 4 líneas: dos de `origin` y dos de `upstream`.
 
-**Reglas:**
+### 6.2 Cada vez que vas a trabajar
 
-- Antes de abrir un pull request, corre los 10 programas de `pruebas/` y confirma que no rompiste nada.
-- No subas archivos generados: `__pycache__/`, `parser.out`, `parsetab.py` y `.DS_Store`.
-- Los archivos Word (informe, bitácora, reflexiones) se editan en OneDrive o Teams, porque Git no puede combinar cambios en Word. Al repo solo se sube la versión final el domingo.
+1. **Trae lo último del repo original** a tu `main`:
+   ```
+   git checkout main
+   git pull upstream main
+   git push origin main
+   ```
+   Desde la web también puedes pulsar **Sync fork** en la página de tu fork y luego hacer `git pull` en tu computadora.
+2. **Entra a tu rama de trabajo.** Nunca trabajes directo en `main`.
+   - La primera vez, la creas: `git checkout -b p1-lexer`
+   - Las siguientes veces, entras y la actualizas: `git checkout p1-lexer` y luego `git merge main`
+
+   Usa el nombre de rama de tu rol: `p1-lexer`, `p2-parser`, `p3-ast`, `p4-semantica` o `p5-simulacion`.
+3. **Trabaja y guarda tus cambios** con commits pequeños y frecuentes. Escribe mensajes en español que digan qué cambió:
+   ```
+   git add codigo/lexer.py
+   git commit -m "lexer: agrega tokens de comparación"
+   ```
+4. **Sube tu rama a tu fork:**
+   ```
+   git push origin p1-lexer
+   ```
+
+### 6.3 Abrir el pull request
+
+1. Entra a tu fork en GitHub. Aparece un aviso amarillo con el botón **Compare & pull request**; púlsalo. Si no aparece, ve a la pestaña **Pull requests**, luego **New pull request** y después **compare across forks**.
+2. Revisa que la dirección sea correcta:
+   - **base:** `Shazam15/Proyecto-Final-Lenguajes`, rama `main`
+   - **head:** `<tu-usuario>/Proyecto-Final-Lenguajes`, tu rama (`p1-lexer`)
+3. Escribe un título corto (`Lexer con tokens y errores léxicos`). En la descripción pon:
+   - qué hace el cambio;
+   - cómo lo probaste (qué programas de `pruebas/` corriste);
+   - el ID de la entrada del DDR relacionada, si la hay.
+4. Pulsa **Create pull request** y avisa por WhatsApp a quien te revisa.
+
+### 6.4 Revisión y unión
+
+1. **Revisa el compañero asignado:** P1 revisa a P2, P2 a P3, P3 a P4, P4 a P5 y P5 a P1. En el PR abre **Files changed**, lee el código y deja comentarios. Si está bien, escribe un comentario con «Revisado, se puede unir». Esta revisión también sirve para preparar la defensa.
+2. **Si te piden cambios**, corrígelos en la misma rama, haz commit y vuelve a subir con `git push origin p1-lexer`. El PR se actualiza solo; no abras otro.
+3. **Samuel une el PR** con **Merge pull request** cuando ya tenga el «Revisado». Sus propios PR los revisa P1 antes de unirlos.
+4. **Después de la unión**, todos actualizan su `main` (paso 1 de 6.2) para tener el código nuevo.
+
+### 6.5 Si GitHub dice que hay conflictos
+
+Hay un conflicto cuando otra persona cambió las mismas líneas que tú. Para resolverlo, en tu computadora:
+
+1. `git checkout p1-lexer` y luego `git pull upstream main`
+2. Abre los archivos que Git marque como conflicto. Busca los bloques entre `<<<<<<<` y `>>>>>>>`, deja la versión correcta y borra las marcas.
+3. `git add <archivo>`, luego `git commit -m "resuelve conflicto con main"` y luego `git push origin p1-lexer`
+
+Si no estás seguro de qué versión dejar, pregúntale en el grupo a quien escribió la otra parte antes de borrar nada.
+
+### 6.6 Reglas
+
+- Haz un PR por cada parte que funcione; no esperes al viernes para enviar todo junto.
+- Antes de abrir un PR, corre los 10 programas de `pruebas/` y confirma que no rompiste nada.
+- Después del viernes a las 10 pm solo se unen PR que corrigen errores.
+- No subas archivos generados: `__pycache__/`, `parser.out`, `parsetab.py` y `.DS_Store`. El `.gitignore` del repo ya los excluye.
+- Los archivos Word (informe, bitácora, reflexiones) se editan en OneDrive o Teams, porque Git no puede combinar cambios en Word. Samuel sube la versión final el domingo.
 - Ningún código generado con IA entra si su dueño no lo puede explicar. Cada uso de IA que influya en una decisión queda registrado en la bitácora.
 - No se copian gramáticas ni código de otros equipos o repositorios sin citar la fuente.
 

@@ -1,1 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Archivos que genera PLY al construir el parser
+parser.out
+parsetab.py
+
+# macOS
 .DS_Store
+
+# Archivos temporales de Word
+~$*
