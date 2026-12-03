@@ -1,0 +1,5 @@
+SET porcion = 2;
+AVANZAR @ 5;
+COMER $;
+MOSTRAR "Hola";
+DESCANSAR;
