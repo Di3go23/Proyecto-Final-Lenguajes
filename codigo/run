@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# -----------------------------------------------------------------------------
+# run - Ejecuta UTP Trail:  ./run programa.dsl [--debug]
+#
+# Funciona desde cualquier carpeta: busca los .py junto a este script.
+# - Si existe main.py (integración de P3), le pasa todos los argumentos.
+# - Mientras main.py no exista, ejecuta solo el lexer y muestra los tokens.
+# -----------------------------------------------------------------------------
+
+DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# Usa python3 si existe; si no, python (por ejemplo en Git Bash de Windows).
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import sys' >/dev/null 2>&1; then
+    PY=python3
+else
+    PY=python
+fi
+
+if [ -f "$DIR/main.py" ]; then
+    exec "$PY" "$DIR/main.py" "$@"
+else
+    echo "(main.py todavía no existe: se ejecuta solo el lexer)"
+    exec "$PY" "$DIR/lexer.py" "$@"
+fi
