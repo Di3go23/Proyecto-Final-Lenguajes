@@ -1,21 +1,21 @@
 # -----------------------------------------------------------------------------
 # ast_nodos.py - Nodos del árbol de sintaxis abstracta (AST) de UTP Trail
 #
-# VERSIÓN PROVISIONAL escrita junto con parser.py (P2) para poder armar y
-# probar el árbol. El dueño de este archivo es P3: puede ampliarlo (impresión
-# indentada para --debug, exportación a Graphviz, etc.), pero los NOMBRES de
-# las clases y de sus campos son la interfaz que usan parser.py, semantica.py
-# e interprete.py. Si se cambian, hay que avisar al grupo.
+# Dueño: P3 (AST y recorrido). Las clases se escribieron junto con parser.py
+# (P2) siguiendo los nombres acordados en el README; formatear_ast() es el
+# aporte de P3 para el modo --debug. Los NOMBRES de las clases y de sus campos
+# son la interfaz que usan parser.py, semantica.py e interprete.py: si se
+# cambian, hay que avisar al grupo.
 #
 # Reglas de diseño (sección 6.4.7 del enunciado):
 #   - Un tipo de nodo por cada construcción de la gramática.
-#   - Cada nodo guarda la línea y la columna donde empieza, para que los
-#     mensajes semánticos apunten al lugar correcto.
+#   - Cada nodo guarda la línea y la columna donde empieza (desde 1), para que
+#     los mensajes semánticos apunten al lugar correcto.
 #   - Los nodos NO guardan resultados de ejecución: el árbol se recorre dos
 #     veces (semántica y simulación) y debe quedar igual después de cada pasada.
 # -----------------------------------------------------------------------------
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 
 
 @dataclass
@@ -149,3 +149,43 @@ class Booleano(Nodo):
 @dataclass
 class Variable(Nodo):
     nombre: str
+
+
+# =============================================================================
+# Impresión del árbol (modo --debug)
+# =============================================================================
+
+def formatear_ast(raiz):
+    """Devuelve el árbol como texto indentado, un nodo por línea.
+
+    Cada nodo muestra su tipo y su posición; debajo van sus campos con el
+    nombre del campo. Recorre el árbol con una pila en lugar de recursión, así
+    que no tiene límite de profundidad. Aporte de P3.
+
+    Ejemplo:
+        Avanzar (línea 5, col 3)
+          argumento: Numero (línea 5, col 11)
+            valor: 5
+    """
+    lineas = []
+    pendientes = [(raiz, "", 0)]          # (valor, etiqueta, nivel de sangría)
+    while pendientes:
+        valor, etiqueta, nivel = pendientes.pop()
+        prefijo = "  " * nivel + etiqueta
+        if isinstance(valor, Nodo):
+            lineas.append(f"{prefijo}{type(valor).__name__} "
+                          f"(línea {valor.linea}, col {valor.columna})")
+            hijos = [
+                (getattr(valor, campo.name), f"{campo.name}: ", nivel + 1)
+                for campo in fields(valor)
+                if campo.name not in ("linea", "columna")
+            ]
+            # La pila saca el último primero: se invierte para conservar el orden.
+            pendientes.extend(reversed(hijos))
+        elif isinstance(valor, list) and valor:
+            lineas.append(prefijo.rstrip())
+            pendientes.extend((hijo, "", nivel + 1) for hijo in reversed(valor))
+        else:
+            # Valores simples (números, textos, None) y listas vacías
+            lineas.append(f"{prefijo}{valor!r}")
+    return "\n".join(lineas)

@@ -1,0 +1,16 @@
+# Primer día rumbo a la UTP
+SET porcion = 2;
+COMPRAR 3;
+REPEAT 3 TIMES
+  AVANZAR 5;
+ENDREPEAT
+COMER porcion;
+IF energia < 50 THEN
+  DESCANSAR;
+ELSE
+  BEGIN
+    TRABAJAR 2;
+    EVENTO TRANQUE;
+  END
+ENDIF
+ESTADO;

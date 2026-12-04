@@ -92,6 +92,13 @@ Estos nombres permiten que cada persona programe en paralelo sin esperar a las d
 
 **Flujo de `main.py`:** leer el archivo → lexer → parser (devuelve `Programa`) → `semantica.py` recorre el árbol → si no hay errores, `interprete.py` lo recorre otra vez y simula.
 
+**Funciones que llama `main.py`** (propuesta de P3, integrada el jueves 3):
+
+- `semantica.analizar(arbol)`: devuelve la lista de mensajes `[Error semántico] línea L, col C: …`, vacía si no hay errores. No imprime nada.
+- `interprete.ejecutar(arbol)`: imprime la simulación.
+
+Los campos de cada nodo están en `codigo/ast_nodos.py` y en `documentacion/AST.md`.
+
 ---
 
 ## 3. Roles y responsabilidades
