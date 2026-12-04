@@ -7,7 +7,7 @@ Intérprete del DSL **UTP Trail**, hecho con PLY (Python Lex-Yacc).
 | Python | 3.10 o superior (probado con **Python 3.12.10** en Windows 11) |
 | PLY | **3.11**, copia local en `ply/` (no hay que instalar nada) |
 
-> Esta versión del README cubre el **lexer** (P1). Las secciones de parser, AST,
+> Esta versión del README cubre el **lexer** (P1) y el **parser** (P2). Las secciones de AST,
 > semántica e intérprete las completan sus responsables cuando integren su parte.
 
 ## Cómo se ejecuta
@@ -125,6 +125,43 @@ línea y columna de cada token), los casos límite (cadenas vacías, operadores 
 líneas en blanco, saltos de línea de Windows, varios errores en un programa) y la interfaz
 que usa el parser.
 
+## El parser (`parser.py`)
+
+El parser recibe los tokens del lexer, revisa que estén en un orden válido y construye el AST
+con los nodos de `ast_nodos.py`. No revisa el significado (variables, tipos, límites): eso es de la semántica.
+
+```
+python3 parser.py ../pruebas/parser/01_valido_completo.dsl     # muestra el árbol
+python3 parser.py ../pruebas/parser/02_errores_sintacticos.dsl # muestra los 4 errores
+python3 parser.py --tabla                                      # escribe parser.out y cuenta conflictos
+python3 -m unittest test_parser -v                             # pruebas automáticas
+```
+
+- **Gramática LALR(1) sin conflictos:** 87 estados, 0 shift/reduce, 0 reduce/reduce.
+- **Precedencia** (de menor a mayor): `OR` < `AND` < `NOT` < comparaciones (`%nonassoc`) < `+ -` < `* /` < `-` unario.
+- **Else colgante:** no hay conflicto, porque cada `IF` se cierra con `ENDIF`.
+- **Argumentos opcionales:** `AVANZAR;` es válido para el parser y deja `argumento = None`; la semántica reporta que falta.
+- **Errores:** `[Error sintáctico] línea L, col C: no se esperaba 'X'`, con una pista cuando probablemente falta un `;`.
+  El parser se recupera en el siguiente `;` y reporta varios errores por ejecución.
+
+La gramática en EBNF y la justificación de cada decisión están en
+[`../documentacion/GRAMATICA.md`](../documentacion/GRAMATICA.md).
+
+### Cómo usar el parser desde `main.py`
+
+```python
+from parser import analizar
+
+arbol, errores_lexicos, errores_sintacticos = analizar(texto)
+if errores_lexicos or errores_sintacticos:
+    ...   # ya se imprimieron; no pasar a la semántica
+else:
+    ...   # arbol es un nodo Programa: primera pasada (semántica), segunda (simulación)
+```
+
+`analizar()` crea un lexer nuevo en cada llamada y **siempre** devuelve un `Programa`
+(vacío si el error no permitió recuperar nada).
+
 ## Archivos
 
 | Archivo | Responsable | Contenido |
@@ -134,7 +171,9 @@ que usa el parser.
 | `run` | P1 | Script ejecutable |
 | `ply/` | P1 | PLY 3.11 sin modificar, tomado del wheel oficial de PyPI (`ply-3.11-py2.py3-none-any.whl`) |
 | `.gitattributes` | P1 | Mantiene `run` con saltos de línea LF para que bash lo pueda ejecutar |
-| `parser.py` | P2 | Gramática |
-| `ast_nodos.py`, `main.py` | P3 | AST y punto de entrada |
+| `parser.py` | P2 | Gramática, precedencia, construcción del AST y recuperación de errores |
+| `test_parser.py` | P2 | Pruebas automáticas del parser |
+| `ast_nodos.py` | P3 | Nodos del AST. **Versión provisional** escrita con el parser: P3 la amplía sin cambiar los nombres de clases y campos |
+| `main.py` | P3 | Punto de entrada |
 | `semantica.py` | P4 | Validaciones semánticas |
 | `interprete.py` | P5 | Simulación |
