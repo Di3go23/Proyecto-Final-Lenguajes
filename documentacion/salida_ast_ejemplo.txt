@@ -1,0 +1,37 @@
+Programa (línea 1, col 1)
+  sentencias:
+    Asignar (línea 2, col 1)
+      nombre: 'porcion'
+      expr: Numero (línea 2, col 15)
+        valor: 2
+    Comprar (línea 3, col 1)
+      argumento: Numero (línea 3, col 9)
+        valor: 3
+    Repetir (línea 4, col 1)
+      veces: Numero (línea 4, col 8)
+        valor: 3
+      cuerpo:
+        Avanzar (línea 5, col 3)
+          argumento: Numero (línea 5, col 11)
+            valor: 5
+    Comer (línea 7, col 1)
+      argumento: Variable (línea 7, col 7)
+        nombre: 'porcion'
+    Si (línea 8, col 1)
+      condicion: BinOp (línea 8, col 12)
+        op: '<'
+        izq: Variable (línea 8, col 4)
+          nombre: 'energia'
+        der: Numero (línea 8, col 14)
+          valor: 50
+      entonces:
+        Descansar (línea 9, col 3)
+      si_no:
+        Bloque (línea 11, col 3)
+          sentencias:
+            Trabajar (línea 12, col 5)
+              argumento: Numero (línea 12, col 14)
+                valor: 2
+            Evento (línea 13, col 5)
+              nombre: 'TRANQUE'
+    Estado (línea 16, col 1)

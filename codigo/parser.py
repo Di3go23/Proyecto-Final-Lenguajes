@@ -27,7 +27,7 @@ import ply.yacc as yacc
 
 from lexer import tokens, construir_lexer, columna   # PLY necesita "tokens"
 from ast_nodos import (
-    Nodo, Programa, Bloque,
+    formatear_ast, Programa, Bloque,
     Asignar, Avanzar, Descansar, Comer, Comprar, Trabajar, Evento, Mostrar, Estado,
     Si, Repetir,
     BinOp, UnOp, Numero, Cadena, Booleano, Variable,
@@ -413,24 +413,7 @@ parser = construir_parser()
 # =============================================================================
 # 9. Prueba independiente: python3 parser.py programa.dsl
 # =============================================================================
-# La impresión del árbol para --debug es trabajo de P3 (main.py). Esta versión
-# simple solo sirve para probar el parser mientras main.py no existe.
-
-def _imprimir(nodo, nivel=0):
-    sangria = '  ' * nivel
-    if isinstance(nodo, list):
-        for hijo in nodo:
-            _imprimir(hijo, nivel)
-        return
-    campos = {k: v for k, v in vars(nodo).items() if k not in ('linea', 'columna')}
-    simples = {k: v for k, v in campos.items() if not isinstance(v, (list, Nodo))}
-    hijos = {k: v for k, v in campos.items() if k not in simples}
-    detalle = ', '.join(f'{k}={v!r}' for k, v in simples.items())
-    print(f"{sangria}{type(nodo).__name__}({detalle})  [{nodo.linea}:{nodo.columna}]")
-    for nombre, valor in hijos.items():
-        print(f"{sangria}  .{nombre}")
-        _imprimir(valor, nivel + 2)
-
+# Para el flujo completo (tokens, AST, semántica y simulación) usar main.py.
 
 def main(argumentos):
     if argumentos == ['--tabla']:
@@ -461,7 +444,7 @@ def main(argumentos):
         print(f"\n{len(errores_lexicos)} errores léxicos, "
               f"{len(errores_sintacticos)} errores sintácticos")
         return 1
-    _imprimir(arbol)
+    print(formatear_ast(arbol))
     print(f"\nSintaxis correcta: {len(arbol.sentencias)} sentencias")
     return 0
 

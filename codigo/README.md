@@ -7,8 +7,8 @@ Intérprete del DSL **UTP Trail**, hecho con PLY (Python Lex-Yacc).
 | Python | 3.10 o superior (probado con **Python 3.12.10** en Windows 11) |
 | PLY | **3.11**, copia local en `ply/` (no hay que instalar nada) |
 
-> Esta versión del README cubre el **lexer** (P1) y el **parser** (P2). Las secciones de AST,
-> semántica e intérprete las completan sus responsables cuando integren su parte.
+> Esta versión del README cubre el **lexer** (P1), el **parser** (P2) y el **AST con `main.py`** (P3).
+> Las secciones de semántica e intérprete las completan sus responsables cuando integren su parte.
 
 ## Cómo se ejecuta
 
@@ -21,7 +21,7 @@ python3 main.py ../pruebas/validos/01_basico.dsl --debug
 ```
 
 En Windows se usa `python` en lugar de `python3`, y `./run` funciona desde Git Bash.
-Mientras `main.py` no exista, `./run` ejecuta solo el lexer.
+Mientras `semantica.py` o `interprete.py` no existan, `main.py` avisa y se detiene en ese paso.
 
 ### Probar solo el lexer
 
@@ -162,6 +162,29 @@ else:
 `analizar()` crea un lexer nuevo en cada llamada y **siempre** devuelve un `Programa`
 (vacío si el error no permitió recuperar nada).
 
+## El AST y `main.py`
+
+`main.py` une todas las fases: lexer y parser → árbol (`Programa`) → **primera pasada**, la semántica →
+**segunda pasada**, la simulación, solo si la semántica no encontró errores. Las dos pasadas reciben el
+mismo árbol. Con `--debug` muestra la tabla de tokens, el árbol indentado y el resultado de la semántica.
+
+```
+python3 main.py ../pruebas/ast/01_ejemplo_readme.dsl --debug
+python3 -m unittest test_main -v
+```
+
+Códigos de salida: 0 sin errores, 1 con errores (léxicos, sintácticos o semánticos), 2 si no se pudo leer el archivo.
+
+**Lo que `main.py` espera de los otros módulos:**
+
+| Módulo | Función | Qué hace |
+| --- | --- | --- |
+| `semantica.py` (P4) | `analizar(arbol)` | Devuelve la lista de mensajes `[Error semántico] línea L, col C: …`, vacía si no hay errores. No imprime. |
+| `interprete.py` (P5) | `ejecutar(arbol)` | Imprime la simulación de la partida. |
+
+Los nodos del árbol, sus campos y la impresión `formatear_ast` están en `ast_nodos.py`;
+la explicación completa, en [`../documentacion/AST.md`](../documentacion/AST.md).
+
 ## Archivos
 
 | Archivo | Responsable | Contenido |
@@ -173,7 +196,8 @@ else:
 | `.gitattributes` | P1 | Mantiene `run` con saltos de línea LF para que bash lo pueda ejecutar |
 | `parser.py` | P2 | Gramática, precedencia, construcción del AST y recuperación de errores |
 | `test_parser.py` | P2 | Pruebas automáticas del parser |
-| `ast_nodos.py` | P3 | Nodos del AST. **Versión provisional** escrita con el parser: P3 la amplía sin cambiar los nombres de clases y campos |
-| `main.py` | P3 | Punto de entrada |
+| `ast_nodos.py` | P3 | Nodos del AST y `formatear_ast` para `--debug` |
+| `main.py` | P3 | Punto de entrada: une las fases y hace las dos pasadas |
+| `test_main.py` | P3 | Pruebas de la impresión del AST y de `main.py` |
 | `semantica.py` | P4 | Validaciones semánticas |
 | `interprete.py` | P5 | Simulación |
