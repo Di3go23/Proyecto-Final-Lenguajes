@@ -128,8 +128,7 @@ def main(argv=None):
     interprete = importar_opcional("interprete")
     if interprete is None:
         return 0
-    interprete.ejecutar(arbol)
-    return 0
+    return interprete.ejecutar(arbol) or 0
 
 
 if __name__ == "__main__":
