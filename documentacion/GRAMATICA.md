@@ -104,6 +104,9 @@ ENDIF
 Cuando el parser llega al `ELSE`, el único `IF` que sigue abierto es el interior, así que el `ELSE`
 solo puede ser suyo. Lo comprueba la prueba `test_else_anidado_pertenece_al_if_interior`.
 
+**Contraprueba:** en una copia de `parser.py` se quitó el `ENDIF` (`si : IF expr THEN sentencia [ELSE sentencia]`,
+como en C) y PLY reportó `WARNING: 1 shift/reduce conflict`, en el `ELSE`. Al volver a poner `ENDIF`, el conflicto desaparece.
+
 ## 4. Decisiones que no son obvias
 
 | Decisión | Por qué |
