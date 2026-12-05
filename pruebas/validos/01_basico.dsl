@@ -1,0 +1,5 @@
+# Viaje directo a la UTP
+ESTADO;
+AVANZAR 10;
+DESCANSAR;
+AVANZAR 20;

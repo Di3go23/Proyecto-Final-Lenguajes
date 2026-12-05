@@ -1,0 +1,5 @@
+MOSTRAR gasolina;
+MOSTRAR "hola" + 5;
+IF 1 THEN
+  DESCANSAR;
+ENDIF

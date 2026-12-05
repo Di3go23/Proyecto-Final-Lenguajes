@@ -1,0 +1,12 @@
+EVENTO PARCIAL;
+IF energia >= 90 THEN
+  MOSTRAR "Energía alta";
+ELSE
+  BEGIN
+    DESCANSAR;
+    EVENTO TRANQUE;
+  END
+ENDIF
+IF NOT (km >= 30) AND (salud == 100 OR FALSE) THEN
+  AVANZAR 30;
+ENDIF
