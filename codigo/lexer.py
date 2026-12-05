@@ -236,7 +236,7 @@ def reportar_error(lexer, lexpos, mensaje):
 def t_error(t):
     # PLY llama a esta función cuando ningún patrón reconoce el carácter
     # actual. Se reporta el carácter y se AVANZA una posición con skip(1);
-    # sin ese skip, PLY volvería a fallar en el mismo carácter.
+    # sin ese skip, PLY detiene el análisis con un LexError.
     reportar_error(t.lexer, t.lexpos, f"carácter no reconocido '{t.value[0]}'")
     t.lexer.skip(1)
 

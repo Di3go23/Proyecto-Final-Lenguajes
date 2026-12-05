@@ -1,9 +1,10 @@
 # Bitácora DDR: entradas de P1 (lexer)
 
 Borradores para copiar en `bitacora_ddr.docx`. Están basados en lo que pasó realmente
-en la sesión de trabajo con IA del **3 de diciembre de 2026**.
+en la sesión de trabajo con IA del **3 de diciembre de 2026** y en la revisión del **5 de diciembre**.
 
-- Lo marcado como **[PENDIENTE]** lo tiene que completar o confirmar P1. No se inventó nada.
+- El 5 de diciembre P1 revisó los puntos abiertos y se ejecutaron las contrapruebas de P1-01, P1-04 y P1-05
+  sobre copias del lexer (con Claude Code, modelo Claude Sonnet 5.5). `lexer.py` no cambió.
 - Los ID son provisionales (`P1-xx`): cambiarlos por el correlativo general del equipo.
 - Las salidas de las pruebas citadas se pueden repetir con `python -m unittest test_lexer -v` en `codigo/`.
 
@@ -13,7 +14,7 @@ en la sesión de trabajo con IA del **3 de diciembre de 2026**.
 | --- | --- |
 | Herramienta | Claude Code (app de escritorio de Claude, pestaña Code) |
 | Modelo | Claude Opus 5.5 (`claude-opus-5-5`) |
-| Prompt | Un solo prompt largo de P1: «Desarrollo de la Parte 1: Analizador Léxico (LEXER) – Proyecto UTP Trail». Pide implementar `lexer.py` con PLY 3.11 respetando los 40 tokens del README, comentarios `#` y `//`, errores léxicos con línea y columna sin detener el análisis, pruebas obligatorias, modo debug, `README.md`, `run`, `ply/` y esta documentación. [PENDIENTE: pegar el texto completo del prompt o adjuntarlo como anexo] |
+| Prompt | Un solo prompt largo de P1: «Desarrollo de la Parte 1: Analizador Léxico (LEXER) – Proyecto UTP Trail». Pide implementar `lexer.py` con PLY 3.11 respetando los 40 tokens del README, comentarios `#` y `//`, errores léxicos con línea y columna sin detener el análisis, pruebas obligatorias, modo debug, `README.md`, `run`, `ply/` y esta documentación. Texto completo en [`prompt_P1_lexer.md`](prompt_P1_lexer.md). |
 
 ---
 
@@ -39,13 +40,13 @@ en la sesión de trabajo con IA del **3 de diciembre de 2026**.
 | --- | --- |
 | ID y fecha | P1-01 · 3 dic 2026 |
 | Decisión | Las 23 palabras reservadas no tienen regla propia: `t_ID` reconoce la palabra completa y la busca en el diccionario `reservadas`; si no está, queda como `ID`. |
-| Alternativas consideradas | 1. Una regla de cadena por palabra (`t_SET = r'SET'`, …). 2. Diccionario consultado desde `t_ID` (elegida). |
+| Alternativas consideradas | 1. Una regla por palabra reservada, como cadena (`t_SET = r'SET'`) o como función. 2. Diccionario consultado desde `t_ID` (elegida). |
 | Prompt utilizado | El prompt común (sección 3 pide expresamente «una regla de identificadores y un diccionario de reservadas»). |
 | Herramienta y modelo | Claude Code · Claude Opus 5.5 |
 | Resumen de la respuesta de la IA | Implementó el diccionario y explicó en los comentarios que, con reglas de cadena por palabra, `ENDIF` se podría leer como `END` + `IF` y `SETX` como `SET` + `X`, porque PLY no exige que la palabra termine ahí. |
-| Criterio de decisión | Patrón recomendado en la documentación de PLY; evita depender del orden de las reglas. [PENDIENTE: P1 confirma el criterio con sus palabras] |
-| Verificación | `test_reservadas_no_se_confunden_con_id`: `ENDIF ENDREPEAT END IF SETX ENDIFX endif set True NOTA ORDEN` produce `ENDIF ENDREPEAT END IF` y luego siete `ID`. `test_eventos_y_variables_son_id`: `TRANQUE LLUVIA PARCIAL TERREMOTO salud …` son todos `ID`. Ambas pasan. |
-| Revisión | Acertó. [PENDIENTE: P1 revisa si quiere probar la alternativa 1 para mostrar el defecto en la defensa] |
+| Criterio de decisión | `t_ID` lee la palabra completa antes de decidir su tipo, y no hay que cuidar el orden de 23 reglas. |
+| Verificación | `test_reservadas_no_se_confunden_con_id`: `ENDIF ENDREPEAT END IF SETX ENDIFX endif set True NOTA ORDEN` produce `ENDIF ENDREPEAT END IF` y luego siete `ID`. `test_eventos_y_variables_son_id`: `TRANQUE LLUVIA PARCIAL TERREMOTO salud …` son todos `ID`. Ambas pasan. Contraprueba de la alternativa 1 (5 dic) con la entrada `END IF ENDIF SETX SET`: con las reservadas como cadenas y `t_ID` como función, **las cinco palabras salen como `ID`**; con las reservadas como funciones antes de `t_ID` y `t_END` antes que `t_ENDIF`, sale `END IF END IF SET ID(X) SET`. |
+| Revisión | La decisión fue correcta, pero **la explicación de la IA fue imprecisa**: dijo que con reglas de cadena `ENDIF` se leería como `END` + `IF`. La contraprueba mostró que con cadenas el fallo es otro (todo sale como `ID`, porque PLY prueba las funciones primero) y que `ENDIF` solo se parte cuando las reglas son funciones y `END` va antes. |
 
 ## P1-02 · La IA supuso que todos los tokens traen `tok.lexer` (error de la IA)
 
@@ -85,16 +86,27 @@ en la sesión de trabajo con IA del **3 de diciembre de 2026**.
 | Prompt utilizado | El prompt común (sección 7). |
 | Herramienta y modelo | Claude Code · Claude Opus 5.5 |
 | Resumen de la respuesta de la IA | Propuso la regla de cadena sin cerrar para no generar tokens falsos con el texto de adentro. No crea un token nuevo: la función no devuelve nada. |
-| Criterio de decisión | Mensajes más claros para el usuario sin cambiar la lista de tokens acordada. [PENDIENTE: P1 confirma o la quita] |
-| Verificación | `test_6_errores_lexicos` (errores en línea 2, col 9 y línea 3, col 7; los 15 tokens válidos siguen saliendo) y `test_varios_errores_en_un_programa` (6 errores en 5 líneas; la línea 6 se lee bien). |
-| Revisión | [PENDIENTE: P1 decide si la IA acertó con la regla extra] |
+| Criterio de decisión | Se mantiene la regla: da un mensaje más claro y no genera tokens falsos, sin cambiar la lista de tokens acordada. |
+| Verificación | `test_6_errores_lexicos` (errores en línea 2, col 9 y línea 3, col 7; los 15 tokens válidos siguen saliendo) y `test_varios_errores_en_un_programa` (6 errores en 5 líneas; la línea 6 se lee bien). Contraprueba (5 dic) con `MOSTRAR "Hola UTP;` y `ESTADO;`: con la regla, 1 error «cadena sin cerrar» y 3 tokens; sin ella, 1 error «carácter no reconocido '"'» y 6 tokens, con `Hola` y `UTP` leídos como `ID`. |
+| Revisión | La IA acertó: la contraprueba confirma que sin la regla aparecen identificadores falsos. Costo aceptado: se descarta el resto de esa línea, incluido su `;`. |
 
-## P1-05 · Otras decisiones menores (para decidir si merecen entrada propia)
+## P1-05 · Los números negativos los arma el parser, no el lexer
 
-Todas están implementadas y probadas; P1 debe confirmar si las acepta. [PENDIENTE]
+| Campo | Contenido |
+| --- | --- |
+| ID y fecha | P1-05 · 3 dic 2026 (contraprueba el 5 dic) |
+| Decisión | `NUMERO` es un entero sin signo (`\d+`). `-3` llega como `MENOS NUMERO`. |
+| Alternativas consideradas | 1. El lexer reconoce el signo (`-?\d+`). 2. El lexer entrega `MENOS NUMERO` y el parser decide si es resta o signo (elegida). |
+| Prompt utilizado | El prompt común. |
+| Herramienta y modelo | Claude Code · Claude Opus 5.5 (contraprueba: Claude Sonnet 5.5) |
+| Resumen de la respuesta de la IA | Implementó `t_NUMERO` sin signo y dejó la validación «argumento positivo» a la semántica. |
+| Criterio de decisión | El lexer no sabe si un `-` es resta o signo: eso depende del contexto, que solo conoce el parser. |
+| Verificación | Contraprueba: en una copia del lexer con `-?\d+`, `SET x = 5-3;` produce `NUMERO(5) NUMERO(-3)`, sin `MENOS`, y la resta se pierde. Con la regla elegida produce `NUMERO(5) MENOS NUMERO(3)`. Prueba `test_negativo_es_menos_mas_numero`. Con el proyecto completo, `AVANZAR -3;` da `[Error semántico] línea 1, col 9: el argumento de AVANZAR debe ser positivo (se recibió -3)`. |
+| Revisión | La IA acertó: la alternativa 1 rompe la resta escrita sin espacios. |
 
-- El valor de `CADENA` es el texto **sin comillas** (el AST de P3 lo recibe limpio).
+### Otros detalles del lexer (sin entrada propia)
+
+- El valor de `CADENA` es el texto **sin comillas**.
 - `t_ignore` incluye `\r` para aceptar archivos con saltos de línea de Windows (`test_saltos_de_linea_windows`).
-- El lexer no reconoce negativos: `-3` es `MENOS NUMERO`, y la validación «argumento positivo» queda para P4.
 - Las letras con tilde no se aceptan en los identificadores (`energía` da error léxico en `í`).
-- `#` escapado como `\#` porque PLY compila con `re.VERBOSE` (lo avisa el propio PLY en `lex.py`, líneas 767 y 791).
+- `#` va escapado como `\#` porque PLY compila con `re.VERBOSE` (lo avisa el propio PLY en `lex.py`, líneas 767 y 791).

@@ -106,7 +106,7 @@ Lo que ofrece `lexer.py`:
 | `imprimir_tokens(texto)` | Imprime la tabla de tokens (para el `--debug` de `main.py`) y devuelve los errores |
 
 Cada token conserva los atributos de PLY: `type`, `value`, `lineno` y `lexpos`.
-Dentro de una regla `p_`, la línea de un símbolo es `p.lineno(i)` y su posición `p.lexpos(i)`;
+Dentro de una regla `p_`, la línea de un token (terminal) es `p.lineno(i)` y su posición `p.lexpos(i)`;
 la columna se obtiene con `columna(p.lexer.lexdata, p.lexpos(i))`.
 
 ## Pruebas del lexer
